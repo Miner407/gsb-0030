@@ -1,11 +1,12 @@
 {
   "name": "procurement-system",
-  "version": "1.0.0",
-  "description": "采购申请与到货验收系统",
+  "version": "2.0.0",
+  "description": "采购申请与到货验收系统 - 含供应商管理、采购单管理、二级审批、物流跟踪",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "init-db": "node db/init.js"
+    "init-db": "node db/init.js",
+    "test": "node test.js"
   },
   "dependencies": {
     "express": "^4.21.0",

@@ -2,6 +2,7 @@ const express = require('express');
 const { body, param, query } = require('express-validator');
 const ctrl = require('../controllers/procurement');
 const { validate, VALID_STATUSES } = ctrl;
+const { LOGISTICS_STATUSES } = require('../db/init');
 
 const router = express.Router();
 
@@ -21,13 +22,23 @@ router.post(
 );
 
 router.put(
-  '/:id/approve',
+  '/:id/approve-l1',
   [
     param('id').isInt({ min: 1 }).withMessage('ID 必须为正整数'),
     body('operator').trim().notEmpty().withMessage('操作人不能为空'),
     validate
   ],
-  ctrl.approveRequest
+  ctrl.approveL1
+);
+
+router.put(
+  '/:id/approve-l2',
+  [
+    param('id').isInt({ min: 1 }).withMessage('ID 必须为正整数'),
+    body('operator').trim().notEmpty().withMessage('操作人不能为空'),
+    validate
+  ],
+  ctrl.approveL2
 );
 
 router.put(
@@ -35,7 +46,7 @@ router.put(
   [
     param('id').isInt({ min: 1 }).withMessage('ID 必须为正整数'),
     body('operator').trim().notEmpty().withMessage('操作人不能为空'),
-    body('rejection_reason').optional().trim(),
+    body('rejection_reason').trim().notEmpty().withMessage('驳回原因不能为空'),
     validate
   ],
   ctrl.rejectRequest
@@ -46,19 +57,11 @@ router.put(
   [
     param('id').isInt({ min: 1 }).withMessage('ID 必须为正整数'),
     body('operator').trim().notEmpty().withMessage('操作人不能为空'),
+    body('supplier_id').isInt({ min: 1 }).withMessage('供应商ID必须为正整数'),
+    body('expected_arrival_date').isISO8601().withMessage('预计到货日期格式无效，需为 ISO8601 格式'),
     validate
   ],
   ctrl.markOrdered
-);
-
-router.put(
-  '/:id/receive',
-  [
-    param('id').isInt({ min: 1 }).withMessage('ID 必须为正整数'),
-    body('operator').trim().notEmpty().withMessage('操作人不能为空'),
-    validate
-  ],
-  ctrl.markReceived
 );
 
 router.get(
@@ -67,14 +70,23 @@ router.get(
     query('status').optional().isIn(VALID_STATUSES).withMessage(`状态允许值：${VALID_STATUSES.join(', ')}`),
     query('budget_min').optional().isFloat({ min: 0 }).withMessage('budget_min 必须为非负数字'),
     query('budget_max').optional().isFloat({ min: 0 }).withMessage('budget_max 必须为非负数字'),
+    query('expected_date_from').optional().isISO8601().withMessage('expected_date_from 格式无效'),
+    query('expected_date_to').optional().isISO8601().withMessage('expected_date_to 格式无效'),
+    query('supplier_id').optional().isInt({ min: 1 }).withMessage('supplier_id 必须为正整数'),
+    query('logistics_status').optional().isIn(LOGISTICS_STATUSES).withMessage(`物流状态允许值：${LOGISTICS_STATUSES.join(', ')}`),
     validate
   ],
   ctrl.listRequests
 );
 
 router.get(
+  '/stats',
+  ctrl.getStatistics
+);
+
+router.get(
   '/stats/pending',
-  ctrl.getPendingStats
+  ctrl.getStatistics
 );
 
 router.get(
