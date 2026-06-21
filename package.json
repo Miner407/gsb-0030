@@ -1,0 +1,15 @@
+{
+  "name": "procurement-system",
+  "version": "1.0.0",
+  "description": "采购申请与到货验收系统",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "init-db": "node db/init.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "express-validator": "^7.2.0",
+    "sql.js": "^1.14.1"
+  }
+}
